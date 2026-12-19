@@ -3,30 +3,30 @@ SPDX-License-Identifier: Apache-2.0
 Copyright (c) 2026 ForjaLabs
 -->
 
-# ForjaLabs Low-Latency Code Review Checklist
+# Checklist de Code Review — Ingeniería de Baja Latencia ForjaLabs
 
-Every pull request modifying `forjasync` (`python/`) or `@forjalabs/forjasync` (`ts/`) MUST pass all items below before approval:
+Todo Pull Request que modifique `forjasync` (`python/`) o `@forjalabs/forjasync` (`ts/`) DEBE cumplir todos los puntos siguientes antes de aprobarse:
 
-## 1. Zero-Dependency & Boundary Discipline
-- [ ] **Zero third-party imports** in `core` or `adapters` (`pyproject.toml` `dependencies = []`, `package.json` `"dependencies": {}`).
-- [ ] **Domain agnosticism preserved:** No business-specific identifiers (e.g., tax schemas, vendor names, UI terms) inside `core/`.
+## 1. Cero Dependencias y Fronteras de Dominio
+- [ ] **Cero imports de terceros** en `core` o `adapters` (`pyproject.toml` `dependencies = []`, `package.json` `"dependencies": {}`).
+- [ ] **Agnosticismo preservado:** Cero nombres o reglas acopladas a un negocio específico dentro de `core/`.
 
-## 2. Memory Layout & Low-Latency Hot Path
-- [ ] Contiguous flat storage used everywhere (`array('I')`, `array('f')`, `Uint32Array`, `Float32Array`, `Uint8Array`).
-- [ ] No recursive graph traversals (all traversals iterative over preallocated queues + `uint32` bitsets).
-- [ ] Reusable `Workspace` supported and zeroed in-place without leaking previous call state.
-- [ ] Benchmark comparison attached showing no `> 10%` regression in `p95` latency or `peak_mem`.
+## 2. Memoria Contigua y Ruta Caliente (*Hot-Path*)
+- [ ] Almacenamiento plano contiguo (`array('I')`, `array('f')`, `Uint32Array`, `Float32Array`, `Uint8Array`).
+- [ ] Cero recorridos recursivos sobre grafos (todo iterativo con colas planas + bitsets `uint32`).
+- [ ] `Workspace` reutilizable soportado y reiniciado *in-place* sin fugas entre llamadas.
+- [ ] Comparativa de benchmark sin regresiones $> 10\%$ en `p95` ni en memoria pico.
 
-## 3. Determinism, Safety & Error Handling
-- [ ] Zero hidden mutable global state, wall-clock calls, or unseeded randomness inside `core/`.
-- [ ] All invalid inputs (`NaN`, `±Inf`, negative metrics, out-of-bounds indices, malformed CSR) return explicit `Result.failure(CoreErrorCode...)` rather than crashing unpredictably.
-- [ ] Tie-breaking rules are 100% deterministic across platforms.
+## 3. Determinismo, Seguridad y Errores Explícitos
+- [ ] Cero estado global mutable oculto, relojes implícitos ni aleatoriedad sin semilla dentro de `core/`.
+- [ ] Todas las entradas inválidas (`NaN`, `±Inf`, métricas negativas, índices fuera de rango, CSR corrupto) retornan `Result.failure(CoreErrorCode...)`.
+- [ ] Desempates 100% deterministas y equivalentes entre Python y TypeScript.
 
-## 4. Clean Code, Static Typing & Parity
-- [ ] **Python:** Strict PEP 8 (`snake_case` functions/variables, `PascalCase` classes), 100% type hints, zero `print()` statements (`logging` module only), specific exception clauses, `if __name__ == "__main__":` on executable scripts.
-- [ ] **TypeScript:** `strict: true`, `noUncheckedIndexedAccess: true`, `erasableSyntaxOnly: true`, zero `any`.
-- [ ] Cross-language parity verified against `spec/golden_vectors/*.json` and SplitMix64 property/fuzz suites.
+## 4. Clean Code, Tipado Estricto y Paridad
+- [ ] **Python:** PEP 8 estricto (`snake_case` / `PascalCase`), 100% anotaciones de tipo, cero `print()` (solo `logging`), excepciones específicas, `if __name__ == "__main__":` en scripts ejecutables.
+- [ ] **TypeScript:** `strict: true`, `noUncheckedIndexedAccess: true`, `erasableSyntaxOnly: true`, cero `any`.
+- [ ] Paridad verificada con `spec/golden_vectors/*.json` y suites de *fuzzing* `SplitMix64`.
 
-## 5. Legal & Versioning
-- [ ] `SPDX-License-Identifier: Apache-2.0` and `Copyright (c) 2026 ForjaLabs` header present on all new files.
-- [ ] `CHANGELOG.md` updated following Semantic Versioning (`SemVer`).
+## 5. Cumplimiento Legal y Versionado
+- [ ] Encabezado `SPDX-License-Identifier: Apache-2.0` y `Copyright (c) 2026 ForjaLabs` en todos los archivos nuevos.
+- [ ] `CHANGELOG.md` actualizado siguiendo SemVer.

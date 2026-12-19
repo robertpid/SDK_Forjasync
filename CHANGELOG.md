@@ -3,26 +3,26 @@ SPDX-License-Identifier: Apache-2.0
 Copyright (c) 2026 ForjaLabs
 -->
 
-# Changelog
+# Registro de Cambios (Changelog)
 
-All notable changes to **ForjaSync SDK** by **ForjaLabs** are documented in this file.
+Todos los cambios relevantes en **ForjaSync SDK** de **ForjaLabs** se documentan en este archivo.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto adhiere a [Versionado Semántico (SemVer 2.0.0)](https://semver.org/lang/es/).
 
 ## [0.1.0] - 2026-12-19
 
-### Added
-- **Zero-Dependency Contiguous Mathematical Core** in Python (`forjasync.core`) and TypeScript/WASM-ready (`@forjalabs/forjasync`):
-  - `graph_invalidate` / `graphInvalidate`: Bounded iterative CSR BFS with packed `uint32` bitsets and reusable `GraphWorkspace`.
-  - `route_pick` / `routePick`: Flat indexed binary min-heap Dijkstra with convex hyperbolic error-rate barrier, deterministic tie-breaking, and automatic offline fallback signal.
-  - `cache_rank` / `cacheRank`: Unrolled contiguous `Float32` dot-product scoring + sparse CSR co-occurrence prefetch boost + bounded Top-$K$ min-heap selection.
-  - `batch_pack` / `batchPack`: Canonical `Idempotency-Key` deduplication (64-bit FNV-1a + exact byte match), $O(M + E_q)$ 8-bucket priority Kahn topological sorting, surgical cycle/deadlock quarantine, and byte/count-bounded causal batch packing.
-- **Lightweight Universal Adapters:**
-  - Python: `EndpointTelemetryTracker` (EWMA RTT/jitter/error router) and `OfflineSyncDispatcher`.
-  - TypeScript: `L1CacheController` and `OfflineQueueController`.
-- **Cross-Language Test & Benchmark Harness:**
-  - Canonical Golden Vectors under `spec/golden_vectors/*.json`.
-  - Deterministic unit, golden-parity, and `SplitMix64` property/fuzz test suites (Bellman-Ford oracle, dense Float32 oracle, causal partition invariants).
-  - Reproducible Python and TypeScript micro-benchmark suites + Kaja reference application showcase (`examples/kaja_reference_showcase.py`).
-- **Documentation & Apache-2.0 Legal Compliance:**
-  - `LICENSE` (Apache-2.0), `NOTICE`, `THIRD_PARTY_LICENSES.md`, `README.md`, `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/API_REFERENCE.md`, `docs/BENCHMARKS.md`, `docs/CODE_REVIEW_CHECKLIST.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, and `SECURITY.md`.
+### Agregado
+- **Núcleo Matemático Contiguo con Cero Dependencias** en Python (`forjasync.core`) y TypeScript/WASM-ready (`@forjalabs/forjasync`):
+  - `graph_invalidate` / `graphInvalidate`: BFS iterativo acotado sobre CSR con bitsets `uint32` y `GraphWorkspace` reutilizable.
+  - `route_pick` / `routePick`: Dijkstra con Binary Min-Heap plano indexado, barrera hiperbólica de tasa de error, desempate determinista y señal automática `fallback_offline`.
+  - `cache_rank` / `cacheRank`: Producto punto contiguo `Float32` desenrollado + impulso disperso CSR de co-ocurrencia + selección Top-$K$ con Min-Heap acotado.
+  - `batch_pack` / `batchPack`: Deduplicación canónica por `Idempotency-Key` (FNV-1a 64 bits + verificación exacta), ordenamiento topológico Kahn en 8 buckets de prioridad $O(M + E_q)$, cuarentena quirúrgica de ciclos y empaquetado causal por bytes y cantidad.
+- **Adaptadores Ligeros Universales:**
+  - Python: `EndpointTelemetryTracker` (ruteo con media móvil EWMA) y `OfflineSyncDispatcher`.
+  - TypeScript: `L1CacheController` y `OfflineQueueController`.
+- **Arnés de Pruebas y Benchmarks Multi-Lenguaje:**
+  - Vectores dorados canónicos en `spec/golden_vectors/*.json`.
+  - Suites deterministas unitarias, de paridad y *fuzzing* con `SplitMix64` (oráculo Bellman-Ford, referencia densa `Float32` e invariantes causales).
+  - Micro-benchmarks reproducibles en Python y TypeScript + *showcase* de referencia ([`examples/kaja_reference_showcase.py`](examples/kaja_reference_showcase.py)).
+- **Documentación Completa en Español y Cumplimiento Legal `Apache-2.0`:**
+  - `LICENSE`, `NOTICE`, `THIRD_PARTY_LICENSES.md`, `README.md` con gráfico visual y badges, `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/API_REFERENCE.md`, `docs/BENCHMARKS.md`, `docs/CODE_REVIEW_CHECKLIST.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` y `SECURITY.md`.

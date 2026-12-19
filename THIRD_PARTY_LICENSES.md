@@ -3,25 +3,23 @@ SPDX-License-Identifier: Apache-2.0
 Copyright (c) 2026 ForjaLabs
 -->
 
-# Third-Party Licenses Declaration
+# Declaración de Licencias de Terceros
 
-## Core Mathematical Kernel & Runtime Adapters (`forjasync` / `@forjalabs/forjasync`)
+## Núcleo Matemático y Adaptadores Oficiales (`forjasync` / `@forjalabs/forjasync`)
 
-**Zero Third-Party Runtime Dependencies.**
+**Cero Dependencias de Terceros en Tiempo de Ejecución.**
 
-By strict architectural design, the **ForjaSync** core (`python/forjasync/core` and `ts/src/core`) and official lightweight adapters (`python/forjasync/adapters` and `ts/src/adapters`) depend **exclusively on native language primitives and standard libraries**:
+Por diseño arquitectónico estricto, el núcleo de **ForjaSync** (`python/forjasync/core` y `ts/src/core`) y sus adaptadores ligeros (`python/forjasync/adapters` y `ts/src/adapters`) utilizan **exclusivamente primitivas nativas y la librería estándar de cada lenguaje**:
 
-| Target Runtime | Allowed Primitives | External Runtime Dependencies |
+| Runtime Objetivo | Primitivas Permitidas | Dependencias Externas |
 | :--- | :--- | :---: |
-| **Python 3.11+** | `array`, `memoryview`, `math`, `typing`, `dataclasses`, `enum`, `logging`, `time` | **0 (None)** |
-| **TypeScript / JavaScript (ES2022 / WASM-ready)** | `ArrayBuffer`, `Uint32Array`, `Float32Array`, `Uint8Array`, `Int32Array`, `TextEncoder`, `Math` | **0 (None)** |
+| **Python 3.11+** | `array`, `memoryview`, `math`, `typing`, `dataclasses`, `enum`, `logging`, `time` | **0 (Ninguna)** |
+| **TypeScript / JavaScript (ES2022 / WASM-ready)** | `ArrayBuffer`, `Uint32Array`, `Float32Array`, `Uint8Array`, `Int32Array`, `TextEncoder`, `Math` | **0 (Ninguna)** |
 
-No third-party source code, vendored binaries, ORMs, graph libraries, or linear algebra frameworks are bundled or linked into the ForjaSync runtime distribution.
+No se empaqueta ni enlaza código de terceros, binarios externos, ORMs, librerías de grafos ni frameworks de álgebra lineal en las distribuciones de ForjaSync.
 
 ---
 
-## Development & Verification Tooling
+## Herramientas de Pruebas y Verificación
 
-All unit tests, golden-vector cross-language parity checks, property-based invariants, deterministic fuzzing suites, and micro-benchmarks execute directly on the Python Standard Library (`unittest`, `tracemalloc`, `json`, `statistics`) and the Node.js Standard Library (`node:test`, `node:assert/strict`, `node:perf_hooks`, `node:fs`).
-
-If optional static type-checkers or build tools (e.g., `mypy`, `typescript`) are invoked by contributors in local development environments, they remain strictly development-time tools and are never distributed with ForjaSync artifacts.
+Todas las pruebas unitarias, verificaciones de paridad multi-lenguaje, pruebas de propiedades, *fuzzing* determinista y micro-benchmarks corren directamente sobre la librería estándar de Python (`unittest`, `tracemalloc`, `json`) y la librería estándar de Node.js (`node:test`, `node:assert/strict`, `node:perf_hooks`, `node:fs`).

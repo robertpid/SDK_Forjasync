@@ -3,64 +3,64 @@ SPDX-License-Identifier: Apache-2.0
 Copyright (c) 2026 ForjaLabs
 -->
 
-# Architecture & Mathematical Foundations — ForjaSync SDK
+# Arquitectura y Fundamentos Matemáticos — ForjaSync SDK
 
-## 1. Architectural Decision Records (ADRs)
+## 1. Decisiones de Arquitectura (ADRs)
 
-### ADR-001: Zero External Dependencies in `core`
-- **Context:** Third-party graph or numerical libraries add tens of megabytes, supply-chain risk, cold-start latency, and browser/WASM incompatibility.
-- **Decision:** Implement all graph, heap, hashing, and sparse linear algebra kernels exclusively over native contiguous buffers (`array` / `memoryview` in Python; `Uint32Array` / `Float32Array` / `Uint8Array` in TypeScript).
-- **Consequence:** Zero supply-chain surface, deterministic cross-language behavior, and `< 15 KB` bundle footprint for web/PWA builds.
+### ADR-001: Cero Dependencias Externas en `core`
+- **Contexto:** Las librerías externas de grafos o cálculo numérico añaden decenas de megabytes, riesgo de seguridad, arranque lento e incompatibilidad con navegadores/WASM.
+- **Decisión:** Implementar todos los kernels matemáticos exclusivamente sobre arreglos contiguos nativos (`array`/`memoryview` en Python; `Uint32Array`/`Float32Array`/`Uint8Array` en TypeScript).
+- **Consecuencia:** Cero superficie de ataque en dependencias, determinismo multi-lenguaje y peso mínimo para web/PWA.
 
-### ADR-002: Unified Compressed Sparse Row (CSR) & `uint32` Bitsets
-- **Context:** Pointer-based adjacency lists (`dict[int, list[int]]` or `Node` objects) fragment heap memory and degrade CPU L1/L2 cache locality.
-- **Decision:** Represent both dependency/routing graphs and item co-occurrence matrices in contiguous CSR format (`row_ptr: uint32[N+1]`, `col_idx: uint32[nnz]`, `values: float32[nnz]`), paired with packed `uint32` bitsets (`32` boolean flags per 4-byte word).
-- **Consequence:** $32\times$ smaller visited tracking and sequential memory prefetcher efficiency.
+### ADR-002: Representación Unificada CSR y Bitsets `uint32`
+- **Contexto:** Las listas de adyacencia basadas en objetos/diccionarios fragmentan el heap y destruyen la localidad espacial en caché L1/L2 del CPU.
+- **Decisión:** Representar grafos dirigidos y matrices de co-ocurrencia en formato **CSR (*Compressed Sparse Row*)** mediante tres arreglos planos (`row_ptr`, `col_idx`, `values`) y conjuntos de visitados en bitsets `uint32` (32 banderas por entero).
+- **Consecuencia:** Uso de memoria $32\times$ menor para estados visitados y recorridos secuenciales amigables con el prefetcher del CPU.
 
-### ADR-003: Explicit `Workspace` Scratchpads (No Hidden Global State)
-- **Context:** Thread safety and determinism forbid hidden module-level mutable buffers, yet allocating scratch arrays per call triggers GC pauses.
-- **Decision:** Every primitive is pure with respect to its inputs and accepts an optional caller-owned `Workspace` (`GraphWorkspace`, `RouteWorkspace`, `RankWorkspace`, `BatchWorkspace`) that resets in-place.
-- **Consequence:** Deterministic re-entrancy with near-zero hot-path allocations.
+### ADR-003: Scratchpads `Workspace` Explícitos (Sin Estado Global Oculto)
+- **Contexto:** La seguridad entre hilos y el determinismo prohíben buffers globales mutables ocultos, pero asignar arreglos en cada llamada dispara el Garbage Collector.
+- **Decisión:** Cada primitivo es puro y acepta un `Workspace` opcional propiedad del llamador (`GraphWorkspace`, `RouteWorkspace`, `RankWorkspace`, `BatchWorkspace`) que se reinicia *in-place*.
+- **Consecuencia:** Ejecución reentrante y determinista con allocaciones casi nulas en rutas calientes.
 
-### ADR-004: Hyperbolic Error-Rate Barrier in `route_pick`
-- **Context:** Linearly adding error rate to RTT underestimates catastrophic link degradation as error rate approaches $100\%$, while negative edge weights would invalidate Dijkstra's algorithm.
-- **Decision:** Define strictly non-negative edge cost:
+### ADR-004: Barrera Hiperbólica de Tasa de Error en `route_pick`
+- **Contexto:** Sumar linealmente la tasa de error a la latencia subestima caídas severas, mientras que pesos negativos rompen Dijkstra.
+- **Decisión:** Definir el costo estrictamente no negativo por arista:
   $$w(e) = \alpha \cdot \text{rtt}_e + \beta \cdot \text{jitter}_e + \gamma \cdot \frac{\varepsilon_e}{1 - \min(\varepsilon_e, 0.9999)}$$
-  with hard pruning when $\text{alive}_e = 0$ or $\varepsilon_e \ge \varepsilon_{\max}$.
-- **Consequence:** Preserves $w(e) \ge 0$ for $O((V+E)\log V)$ Dijkstra while smoothly diverting traffic away from degrading upstreams before full outage.
+  podando en $O(1)$ cualquier enlace con $\text{alive}_e = 0$ o $\varepsilon_e \ge \varepsilon_{\max}$.
+- **Consecuencia:** Mantiene $w(e) \ge 0$ para Dijkstra $O((V+E)\log V)$ desviando tráfico antes de que un endpoint colapse.
 
-### ADR-005: 8-Bucket Priority Kahn Topological Sort & Cycle Quarantine
-- **Context:** Standard priority-queue Kahn requires $O(M \log M)$ heap operations, and throwing an exception on a single cyclic dependency blocks unrelated healthy operations in an offline queue.
-- **Decision:** Map `uint8` operation priorities into 8 flat FIFO buckets (`0..7`) for strictly linear $O(M + E_q)$ priority topological sorting, and isolate any residual `in_degree > 0` subgraph into `quarantined_op_ids`.
-- **Consequence:** Healthy operations always make forward progress; deadlocks are reported deterministically for targeted remediation.
+### ADR-005: Ordenamiento Topológico Kahn en 8 Buckets y Cuarentena de Ciclos
+- **Contexto:** Un heap general toma $O(M \log M)$, y abortar toda una cola offline por un solo ciclo detiene operaciones sanas de la tienda.
+- **Decisión:** Mapear prioridades `uint8` a 8 colas FIFO planas (`0..7`) logrando tiempo lineal $O(M + E_q)$, y aislar cualquier subgrafo residual con `in_degree > 0` dentro de `quarantined_op_ids`.
+- **Consecuencia:** Las operaciones sanas siempre avanzan y los deadlocks quedan aislados con precisión quirúrgica.
 
 ---
 
-## 2. Contiguous Memory Layout Diagram
+## 2. Diagrama de Memoria Contigua
 
 ```text
-CSR Matrix / Directed Graph (N rows, nnz non-zeros):
+Matriz Dispersa / Grafo Dirigido CSR (N filas, nnz elementos):
   row_ptr [ uint32 x (N + 1) ] : [ 0 | 2 | 3 | 5 | ... | nnz ]
                                     \___/   \___/
-                                    row 0   row 2 slice in col_idx & values
+                                    fila 0  rango fila 2 en col_idx y values
   col_idx [ uint32 x nnz     ] : [ 1 | 4 | 2 | 0 | 3 | ... ]
   values  [ float32 x nnz    ] : [0.8|0.5|0.9|0.2|0.7| ... ]
 
-Packed Bitset (N entities -> ceil(N / 32) uint32 words):
-  word_index = entity_id >> 5
-  bit_mask   = 1 << (entity_id & 31)
+Bitset Empaquetado (N entidades -> ceil(N / 32) palabras uint32):
+  indice_palabra = id >> 5
+  mascara_bit    = 1 << (id & 31)
 ```
 
 ---
 
-## 3. Mathematical Formulation of `cache_rank`
+## 3. Modelo Matemático de `cache_rank`
 
-Given a contiguous row-major feature matrix $\mathbf{X} \in \mathbb{R}^{N \times d}$ (`Float32`), policy weight vector $\mathbf{w} \in \mathbb{R}^d$ (`Float32`), non-negative sparse CSR co-occurrence matrix $\mathbf{C} \in \mathbb{R}_+^{N \times N}$, deduplicated active context set $A \subset \{0, \dots, N-1\}$, and scalar boost $\lambda \ge 0$:
+Dada la matriz contigua $\mathbf{X} \in \mathbb{R}^{N \times d}$ (`Float32`), pesos $\mathbf{w} \in \mathbb{R}^d$, matriz dispersa no negativa CSR $\mathbf{C} \in \mathbb{R}_+^{N \times N}$, conjunto activo deduplicado $A$ y escalar $\lambda \ge 0$:
 
 $$u_j = \operatorname{f32}\!\left(\sum_{r=0}^{d-1} X_{j,r} w_r\right) \oplus_{\text{f32}} \sum_{i \in A} \lambda C_{i,j}$$
 
-Top-$K$ extraction maintains a flat bounded Min-Heap of capacity $K_{\text{eff}} = \min(K, N)$ where the root stores the weakest retained candidate under the strict total order:
+La extracción Top-$K$ utiliza un Min-Heap plano acotado de capacidad $K_{\text{eff}} = \min(K, N)$ con orden total estricto:
 
 $$(u_a, a) \succ (u_b, b) \iff (u_a > u_b) \lor (u_a = u_b \land a < b)$$
 
-yielding exact deterministic Top-$K$ selection in $O(N d + \sum_{i \in A}\deg(i) + N \log K)$ time without sorting all $N$ items.
+logrando selección exacta en $O(N d + \sum_{i \in A}\deg(i) + N \log K)$ sin ordenar los $N$ elementos completos.

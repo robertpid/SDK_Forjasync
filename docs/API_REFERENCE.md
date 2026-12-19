@@ -3,15 +3,15 @@ SPDX-License-Identifier: Apache-2.0
 Copyright (c) 2026 ForjaLabs
 -->
 
-# API Reference — ForjaSync SDK (`v0.1.0`)
+# Referencia de API — ForjaSync SDK (`v0.1.0`)
 
-All four core primitives are pure, deterministic, free of global mutable state, and return an explicit `Result<T>` (`ok: bool`, `value`, `error`) in both Python (`forjasync`) and TypeScript (`@forjalabs/forjasync`).
+Los cuatro primitivos del núcleo son puros, deterministas, libres de estado global oculto y devuelven un contenedor explícito `Result<T>` (`ok`, `value`, `error`) tanto en Python (`forjasync`) como en TypeScript (`@forjalabs/forjasync`).
 
 ---
 
 ## 1. `graph_invalidate` / `graphInvalidate`
 
-### Signatures
+### Firmas
 - **Python:**
   ```python
   def graph_invalidate(
@@ -33,16 +33,16 @@ All four core primitives are pure, deterministic, free of global mutable state, 
   ): Result<InvalidationResult>
   ```
 
-### Preconditions & Postconditions
-- **Preconditions:** `row_ptr` is monotonic with `row_ptr[0] == 0` and `row_ptr[V] == len(col_idx)`; every index in `col_idx` and `dirty_roots` lies in `[0, V)`; `max_depth >= 0`.
-- **Postconditions:** `invalidated_ids` contains each reachable node within `<= max_depth` hops **at most once**, ordered by BFS level and first-seen root order. Safe on cyclic graphs.
-- **Complexity:** Time $O(V_{\text{visited}} + E_{\text{visited}}) \subseteq O(V + E)$ · Auxiliary Space $O(V)$ ($O(1)$ new allocations when reusing `GraphWorkspace`).
+### Precondiciones, Postcondiciones y Complejidad
+- **Precondiciones:** `row_ptr` monótono con `row_ptr[0] == 0` y `row_ptr[V] == len(col_idx)`; todos los índices en `[0, V)`; `max_depth >= 0`.
+- **Postcondiciones:** `invalidated_ids` devuelve cada nodo alcanzable dentro de `<= max_depth` saltos **una sola vez**, en orden BFS determinista. Inmune a ciclos.
+- **Complejidad:** Tiempo $O(V_{\text{visitados}} + E_{\text{visitadas}}) \subseteq O(V + E)$ · Espacio auxiliar $O(V)$ ($O(1)$ allocs nuevas reutilizando `GraphWorkspace`).
 
 ---
 
 ## 2. `route_pick` / `routePick`
 
-### Signatures
+### Firmas
 - **Python:**
   ```python
   def route_pick(
@@ -74,16 +74,16 @@ All four core primitives are pure, deterministic, free of global mutable state, 
   ): Result<RouteDecision>
   ```
 
-### Preconditions & Postconditions
-- **Preconditions:** Valid CSR topology; `0 <= source_id, target_id < V`; all telemetry arrays have length `E = len(col_idx)`; `rtt >= 0`, `jitter >= 0`, `0 <= error_rate <= 1` finite; `policy` has `alpha, beta, gamma >= 0`, `0 < max_error_rate <= 1`, `max_cost_budget > 0`.
-- **Postconditions:** If a valid path with `edge_alive_mask[e] != 0`, `edge_error_rate[e] < policy.max_error_rate`, and `total_cost <= policy.max_cost_budget` exists, returns `reachable=True, fallback_offline=False` and optimal `path_nodes` from `source_id` to `target_id` (ties broken by fewer hops, then lower predecessor node ID). Otherwise returns `reachable=False, fallback_offline=True`.
-- **Complexity:** Time $O((V + E) \log V)$ with early target exit · Space $O(V)$.
+### Precondiciones, Postcondiciones y Complejidad
+- **Precondiciones:** CSR válido; `0 <= source_id, target_id < V`; buffers de telemetría de longitud `E`; `rtt >= 0`, `jitter >= 0`, `0 <= error_rate <= 1` finitos; `policy` con coeficientes no negativos y `max_cost_budget > 0`.
+- **Postcondiciones:** Retorna la ruta óptima (`reachable=True, fallback_offline=False`) desempatando por menor número de saltos y menor ID predecesor; si no existe ruta dentro del presupuesto, retorna `reachable=False, fallback_offline=True`.
+- **Complejidad:** Tiempo $O((V + E) \log V)$ con parada temprana en destino · Espacio $O(V)$.
 
 ---
 
 ## 3. `cache_rank` / `cacheRank`
 
-### Signatures
+### Firmas
 - **Python:**
   ```python
   def cache_rank(
@@ -117,16 +117,16 @@ All four core primitives are pure, deterministic, free of global mutable state, 
   ): Result<CacheRankResult>
   ```
 
-### Preconditions & Postconditions
-- **Preconditions:** `len(features_flat) == n_items * dim`, `len(weights) == dim`, `len(cooc_row_ptr) == n_items + 1`, `cooc_values >= 0` finite, `cooc_boost >= 0` finite, `active_ids` in `[0, n_items)`.
-- **Postconditions:** Returns `min(top_k, n_items)` items sorted strictly descending by `Float32` score, breaking exact ties by ascending `item_id`. Duplicate entries in `active_ids` are deduplicated automatically.
-- **Complexity:** Time $O(N \cdot d + \sum_{i \in A}\deg(i) + N \log K)$ · Space $O(N + K)$.
+### Precondiciones, Postcondiciones y Complejidad
+- **Precondiciones:** `len(features_flat) == n_items * dim`, `len(weights) == dim`, `len(cooc_row_ptr) == n_items + 1`, `cooc_values >= 0` finitos, `cooc_boost >= 0` finito, `active_ids` en `[0, n_items)`.
+- **Postcondiciones:** Retorna los `min(top_k, n_items)` ítems ordenados estrictamente de mayor a menor puntuación `Float32`, desempatando por menor `item_id`. Deduplica automáticamente `active_ids`.
+- **Complejidad:** Tiempo $O(N \cdot d + \sum_{i \in A}\deg(i) + N \log K)$ · Espacio $O(N + K)$.
 
 ---
 
 ## 4. `batch_pack` / `batchPack`
 
-### Signatures
+### Firmas
 - **Python:**
   ```python
   def batch_pack(
@@ -156,21 +156,21 @@ All four core primitives are pure, deterministic, free of global mutable state, 
   ): Result<BatchPackResult>
   ```
 
-### Preconditions & Postconditions
-- **Preconditions:** `op_ids`, `op_sizes_bytes`, `op_priorities`, and `idempotency_keys` have identical length $M$; non-empty keys; `op_sizes_bytes[i] <= max_batch_bytes`; `dep_sources` and `dep_targets` contain 0-based queue positions in `[0, M)`.
-- **Postconditions:** Every input `op_id` appears in **exactly one** of `batches`, `deduplicated_op_ids`, or `quarantined_op_ids`. Every batch satisfies `len(batch) <= max_batch_ops` and `sum(bytes) <= max_batch_bytes`. For every causal edge `u -> v` among non-quarantined operations, `canon(u)` strictly precedes `canon(v)` in global batch emission order.
-- **Complexity:** Time $O(M \cdot L_{\text{key}} + M + E_q)$ · Space $O(M + E_q)$.
+### Precondiciones, Postcondiciones y Complejidad
+- **Precondiciones:** `op_ids`, `op_sizes_bytes`, `op_priorities` e `idempotency_keys` con igual longitud $M$; claves no vacías; `op_sizes_bytes[i] <= max_batch_bytes`; índices en `dep_sources`/`dep_targets` dentro de `[0, M)`.
+- **Postcondiciones:** Conservación exacta: cada `op_id` aparece en exactamente uno de `batches`, `deduplicated_op_ids` o `quarantined_op_ids`. Cada lote respeta `max_batch_ops` y `max_batch_bytes`, preservando causalidad topológica estricta.
+- **Complejidad:** Tiempo $O(M \cdot L_{\text{key}} + M + E_q)$ · Espacio $O(M + E_q)$.
 
 ---
 
-## 5. Canonical Error Codes (`CoreErrorCode`)
+## 5. Códigos de Error Canónicos (`CoreErrorCode`)
 
-| Code | Trigger Condition |
+| Código | Causa |
 | :--- | :--- |
-| `ERR_INVALID_CSR_SHAPE` | Empty `row_ptr`, `row_ptr[0] != 0`, non-monotonic offsets, or `row_ptr[-1] != len(col_idx)`. |
-| `ERR_NODE_OUT_OF_RANGE` | Node, item, root, or dependency index outside `[0, N)` or `uint32` bounds. |
-| `ERR_DIMENSION_MISMATCH` | Buffer lengths inconsistent with declared `n_items * dim`, `n_edges`, or queue length `M`. |
-| `ERR_INVALID_METRIC_VALUE` | `NaN`, `±Inf`, negative RTT/jitter/co-occurrence, or `error_rate > 1.0`. |
-| `ERR_INVALID_POLICY` | Non-positive batch budgets, invalid `max_error_rate`, or negative policy coefficients. |
-| `ERR_OVERSIZED_OPERATION` | Single operation `op_sizes_bytes[i] > max_batch_bytes`. |
-| `ERR_EMPTY_IDEMPOTENCY_KEY` | Empty string/byte slice supplied as `Idempotency-Key`. |
+| `ERR_INVALID_CSR_SHAPE` | `row_ptr` vacío, no inicia en 0, no es monótono o `row_ptr[-1] != len(col_idx)`. |
+| `ERR_NODE_OUT_OF_RANGE` | Índice de nodo, ítem, raíz o dependencia fuera de `[0, N)` o rango `uint32`. |
+| `ERR_DIMENSION_MISMATCH` | Longitudes inconsistentes con `n_items * dim`, `n_edges` o tamaño de cola $M$. |
+| `ERR_INVALID_METRIC_VALUE` | Valores `NaN`, `±Inf`, RTT/jitter/co-ocurrencia negativos o `error_rate > 1.0`. |
+| `ERR_INVALID_POLICY` | Límites de lote `<= 0`, `max_error_rate` inválido o pesos negativos. |
+| `ERR_OVERSIZED_OPERATION` | Una operación individual excede `max_batch_bytes`. |
+| `ERR_EMPTY_IDEMPOTENCY_KEY` | Clave `Idempotency-Key` vacía. |

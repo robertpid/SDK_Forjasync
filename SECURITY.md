@@ -3,36 +3,36 @@ SPDX-License-Identifier: Apache-2.0
 Copyright (c) 2026 ForjaLabs
 -->
 
-# Security Policy — ForjaSync SDK
+# Política de Seguridad — ForjaSync SDK
 
-## Architectural Security Guarantees
+## Garantías de Seguridad Arquitectónica
 
-ForjaSync is designed from first principles to minimize attack surface in critical production paths:
+**ForjaSync** está diseñado desde cero por **ForjaLabs** para reducir al mínimo la superficie de ataque en rutas críticas de producción:
 
-1. **Zero Supply-Chain Runtime Dependencies:** Neither `forjasync` (Python) nor `@forjalabs/forjasync` (TypeScript) depends on third-party runtime libraries, eliminating transitive dependency hijacking in `core`.
-2. **Bounded Iterative Execution (DoS Resilience):**
-   - `graph_invalidate` uses flat iterative queues and packed bitsets (zero recursion -> immune to stack-overflow attacks and cyclic dependency infinite loops).
-   - `batch_pack` isolates cyclic dependencies into `quarantined_op_ids` in linear $O(M + E_q)$ time rather than hanging or entering retry storms.
-   - All CSR offsets, array lengths, `NaN`/`Inf` floats, and `uint32` bounds are strictly validated prior to traversal.
-3. **Deterministic Idempotency:** `fnv1a_64` and `format_idempotency_key` do not rely on randomized process hash seeds (`PYTHONHASHSEED`), preventing replay mismatches across distributed workers. *(Note: FNV-1a is a non-cryptographic hash designed for deterministic deduplication accompanied by exact byte-equality collision verification; do not use it for password hashing or cryptographic signatures.)*
+1. **Cero Dependencias de Terceros en Tiempo de Ejecución:** Ni `forjasync` (Python) ni `@forjalabs/forjasync` (TypeScript) dependen de paquetes externos, eliminando ataques de cadena de suministro (*supply-chain attacks*) en el núcleo.
+2. **Ejecución Iterativa Acotada (Resiliencia contra DoS):**
+   - `graph_invalidate` emplea colas iterativas planas y bitsets `uint32` (cero recursión $\to$ inmune a desbordamientos de pila y ciclos infinitos).
+   - `batch_pack` aísla dependencias cíclicas en `quarantined_op_ids` en tiempo lineal $O(M + E_q)$ sin congelar procesos ni provocar tormentas de reintentos.
+   - Todos los índices CSR, longitudes de buffer, valores `NaN`/`Inf` y rangos `uint32` se validan estrictamente antes de cualquier recorrido.
+3. **Idempotencia Determinista:** `fnv1a_64` y `format_idempotency_key` son independientes de semillas aleatorias del proceso (`PYTHONHASHSEED`), evitando divergencias entre servidores distribuidos. *(Nota: FNV-1a es un hash no criptográfico diseñado para deduplicación determinista con verificación exacta de bytes; no debe usarse para contraseñas ni firmas criptográficas).*
 
 ---
 
-## Supported Versions
+## Versiones con Soporte
 
-| Version | Supported |
+| Versión | Soporte Activo |
 | :--- | :---: |
-| `0.1.x` | Yes |
+| `0.1.x` | Sí |
 
 ---
 
-## Reporting a Vulnerability
+## Cómo Reportar una Vulnerabilidad
 
-Please **do not** open a public GitHub issue for suspected security or denial-of-service vulnerabilities.
+Por favor, **no abras un issue público** en GitHub si sospechas de una vulnerabilidad de seguridad o denegación de servicio.
 
-Report vulnerabilities privately to **ForjaLabs Security** at `security@forjalabs.com` including:
-- Affected primitive/adapter and runtime (`Python` or `TypeScript`).
-- Minimal deterministic reproduction input (e.g., CSR arrays or queue payload).
-- Impact assessment (memory exhaustion, out-of-bounds access, or invariant violation).
+Envía un reporte privado al equipo de seguridad de **ForjaLabs** a `security@forjalabs.com` incluyendo:
+- Primitivo o adaptador afectado y runtime (`Python` o `TypeScript`).
+- Caso mínimo reproducible determinista (ej. arreglos CSR o payload de cola).
+- Impacto observado (consumo anormal de memoria, acceso fuera de rango o ruptura de invariante).
 
-We acknowledge reports within **48 hours** and aim to release a verified patch and advisory within **7 days**.
+Acusamos recibo en menos de **48 horas** y nuestro objetivo es publicar un parche verificado y aviso de seguridad en menos de **7 días**.

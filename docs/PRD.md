@@ -3,38 +3,38 @@ SPDX-License-Identifier: Apache-2.0
 Copyright (c) 2026 ForjaLabs
 -->
 
-# Product Requirements Document (PRD) — ForjaSync SDK
+# Documento de Requisitos de Producto (PRD) — ForjaSync SDK
 
-## 1. Executive Summary
+## 1. Resumen Ejecutivo
 
-**ForjaSync** is **ForjaLabs'** flagship open-source low-latency and deterministic systems SDK. While inspired by and battle-tested against the demanding real-world constraints of **Kaja** (high-speed POS barcode scanning, multi-tier inventory dependencies, variable-latency SUNAT electronic invoicing gateways, WhatsApp AI assistants, and offline-first store queues on 3–4 GB RAM devices), **ForjaSync is architected as a 100% domain-agnostic, universal engine** usable by any application worldwide.
-
----
-
-## 2. Core Problems Solved
-
-1. **Coarse Cache Invalidation ("Cache Stampedes"):** Most applications flush entire cache namespaces when an upstream entity changes, causing latency spikes and database overload. `graph_invalidate` computes exact bounded transitive invalidation closures in microseconds.
-2. **Static Network Timeouts & Blind Retries:** Waiting 5–10 seconds for a degraded upstream gateway freezes user-facing workflows. `route_pick` continuously scores multi-hop routes using RTT, jitter, and a hyperbolic error-rate barrier to fail over *before* total outage—or signal immediate offline fallback when cost budgets are exceeded.
-3. **Cold Reads & Garbage Collection Pauses on Constrained Devices:** Object-heavy caches trigger frequent GC pauses on mid-range mobile devices and high-throughput workers. `cache_rank` ranks items in contiguous `Float32` buffers and boosts co-occurring items via sparse CSR matrices for predictive L1 prefetching.
-4. **Offline/Async Queue Corruption, Duplicates & Deadlocks:** Reconnecting clients often replay duplicated mutations out of causal order or stall indefinitely when cyclic dependencies occur. `batch_pack` deduplicates by canonical `Idempotency-Key`, enforces priority-aware topological order in linear time, isolates cyclic deadlocks without halting healthy operations, and packs byte-bounded batches.
+**ForjaSync** es el SDK abierto de ingeniería de baja latencia de **ForjaLabs**. Aunque nace probado en batalla frente a las exigencias reales de **Kaja** (escaneo rápido de códigos de barras en POS, inventarios con combos dependientes, facturación electrónica SUNAT sobre redes inestables, WhatsApp IA y colas offline en dispositivos de 3–4 GB de RAM), **ForjaSync está diseñado como un motor 100% universal y agnóstico de dominio**, listo para acelerar cualquier aplicación moderna.
 
 ---
 
-## 3. Target Metrics & Memory Budgets (SLOs)
+## 2. Problemas Universales que Resuelve
 
-| Metric Dimension | TypedArray / WASM Target (PWA / Node / Edge) | Pure Python Stdlib Target (Backend / Workers) |
-| :--- | :--- | :--- |
+1. **Invalidación de Caché "Todo o Nada" (*Cache Stampedes*):** Borrar toda la caché cuando cambia un dato puntual satura la base de datos. `graph_invalidate` calcula el cierre transitivo exacto de dependencias afectadas en microsegundos.
+2. **Timeouts Estáticos y Reintentos Ciegos:** Esperar `5–10 s` a que falle una API degradada congela al usuario. `route_pick` evalúa rutas combinando RTT, jitter y una barrera hiperbólica de tasa de error para cambiar a un respaldo *antes* del colapso o activar modo offline de inmediato.
+3. **Lecturas Lentas y Pausas de *Garbage Collection* (GC):** Los grafos de objetos JSON congelan equipos modestos. `cache_rank` puntúa en buffers contiguos `Float32` y predice ítems relacionados con matrices dispersas CSR para pre-cargar la caché L1.
+4. **Corrupción, Duplicados y Deadlocks en Colas Offline:** Reenviar operaciones fuera de orden rompe integridad referencial o duplica transacciones. `batch_pack` deduplica mediante `Idempotency-Key`, ordena causalmente en tiempo lineal, aísla ciclos sin frenar operaciones sanas y empaqueta bajo límites estrictos de bytes.
+
+---
+
+## 3. Métricas Objetivo y Presupuestos de Memoria (SLOs)
+
+| Dimensión | Objetivo TypedArray / WASM (PWA / Node / Edge) | Objetivo Python Puro Stdlib (Backend / Workers) |
+| :--- | :---: | :---: |
 | **`graph_invalidate` (`p99`, $V=10\text{k}, E=35\text{k}, D=3$)** | $\le 0.25\text{ ms}$ | $\le 4.0\text{ ms}$ |
 | **`route_pick` (`p99`, $V=64, E=256$)** | $\le 0.10\text{ ms}$ | $\le 1.2\text{ ms}$ |
 | **`cache_rank` (`p99`, $N=10\text{k}, d=8, \text{nnz}=100\text{k}, K=32$)** | $\le 1.80\text{ ms}$ | $\le 20.0\text{ ms}$ |
 | **`batch_pack` (`p99`, $M=1\text{k}$ ops)** | $\le 1.50\text{ ms}$ | $\le 5.0\text{ ms}$ |
-| **Hot-Path Dynamic Allocations (with `Workspace`)** | Near-zero (`O(K)` / output slice only) | $< 2\text{ KB}$ (`graph_invalidate`, `route_pick`, `cache_rank`) |
-| **Total Resident Footprint ($10\text{k}$ active entities)** | $< 4.0\text{ MB}$ RAM | $< 4.0\text{ MB}$ RAM |
+| **Allocaciones Dinámicas en Hot-Path (con `Workspace`)** | Casi cero (solo buffer de salida) | $< 2\text{ KB}$ (`graph_invalidate`, `route_pick`, `cache_rank`) |
+| **Huella Total en RAM ($10\text{k}$ entidades activas)** | $< 4.0\text{ MB}$ RAM | $< 4.0\text{ MB}$ RAM |
 
 ---
 
-## 4. Non-Goals (Out of Scope)
+## 4. Fuera de Alcance
 
-- **Network I/O or Storage Drivers:** ForjaSync never opens sockets, executes HTTP calls, or binds to SQL/NoSQL drivers inside `core`.
-- **Vendor-Specific Payloads:** Tax XML signing, payment gateway schemas, or messaging webhook formats remain strictly in the host application's domain layer.
-- **Heavy Offline ML Training:** Co-occurrence matrices and feature weights are consumed as compact numerical inputs without embedding deep-learning frameworks.
+- **Transporte HTTP o Drivers de Base de Datos:** El núcleo `core` nunca abre sockets ni depende de ORMs o drivers de disco.
+- **Lógica Específica de Proveedores:** Firma XML UBL de SUNAT o formatos propietarios de webhooks viven en la aplicación consumidora.
+- **Entrenamiento Pesado de ML:** `cache_rank` consume pesos y conteos dispersos ligeros sin cargar frameworks pesados de machine learning.
