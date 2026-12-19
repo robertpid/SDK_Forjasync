@@ -1,0 +1,128 @@
+<!-- SPDX-License-Identifier: Apache-2.0 | Copyright (c) 2026 ForjaLabs -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="ForjaSync SDK Performance Comparison Chart">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="forjaBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="tradBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="tradArea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="forjaArea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="0" y="0" width="960" height="440" rx="16" fill="url(#bgGrad)" stroke="#1f2937" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="32" y="42" fill="#f9fafb" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="700">
+    ForjaSync SDK — Impacto Real en Latencia y Memoria
+  </text>
+  <text x="32" y="64" fill="#9ca3af" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13">
+    Comparativa: Enfoque Tradicional (Objetos JSON / Full Flush / Disk Read) vs. ForjaSync CSR + TypedArrays (v0.1.0)
+  </text>
+
+  <!-- Legend -->
+  <rect x="655" y="26" width="273" height="36" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <circle cx="675" cy="44" r="5" fill="#f43f5e"/>
+  <text x="687" y="48" fill="#e5e7eb" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600">Tradicional</text>
+  <circle cx="782" cy="44" r="5" fill="#10b981"/>
+  <text x="794" y="48" fill="#e5e7eb" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600">ForjaSync SDK</text>
+
+  <!-- ================= LEFT PANEL: LATENCY COMPARISON ================= -->
+  <rect x="28" y="86" width="445" height="324" rx="12" fill="#161b22" stroke="#262c36" stroke-width="1"/>
+  <text x="48" y="114" fill="#f3f4f6" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700">
+    Latencia p50 por Operación (ms · menor es mejor)
+  </text>
+
+  <!-- Row 1: graph_invalidate -->
+  <text x="48" y="148" fill="#d1d5db" font-family="Consolas, monospace" font-size="12" font-weight="700">graph_invalidate (10k nodos)</text>
+  <rect x="48" y="156" width="320" height="14" rx="4" fill="url(#tradBar)"/>
+  <text x="376" y="167" fill="#fca5a5" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600">45.0 ms</text>
+  <rect x="48" y="174" width="6" height="14" rx="3" fill="url(#forjaBar)"/>
+  <text x="62" y="185" fill="#34d399" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700">0.074 ms  (608x más rápido)</text>
+
+  <!-- Row 2: cache_rank -->
+  <text x="48" y="216" fill="#d1d5db" font-family="Consolas, monospace" font-size="12" font-weight="700">cache_rank (10k ítems + 100k CSR)</text>
+  <rect x="48" y="224" width="350" height="14" rx="4" fill="url(#tradBar)"/>
+  <text x="406" y="235" fill="#fca5a5" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600">120 ms</text>
+  <rect x="48" y="242" width="12" height="14" rx="3" fill="url(#forjaBar)"/>
+  <text x="68" y="253" fill="#34d399" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700">0.829 ms  (145x más rápido)</text>
+
+  <!-- Row 3: batch_pack -->
+  <text x="48" y="284" fill="#d1d5db" font-family="Consolas, monospace" font-size="12" font-weight="700">batch_pack (1k ops + dedup + ciclos)</text>
+  <rect x="48" y="292" width="260" height="14" rx="4" fill="url(#tradBar)"/>
+  <text x="316" y="303" fill="#fca5a5" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600">28.0 ms</text>
+  <rect x="48" y="310" width="8" height="14" rx="3" fill="url(#forjaBar)"/>
+  <text x="64" y="321" fill="#34d399" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700">0.203 ms  (138x más rápido)</text>
+
+  <!-- Row 4: route_pick -->
+  <text x="48" y="352" fill="#d1d5db" font-family="Consolas, monospace" font-size="12" font-weight="700">route_pick (failover 64 endpoints)</text>
+  <rect x="48" y="360" width="365" height="14" rx="4" fill="url(#tradBar)"/>
+  <text x="418" y="371" fill="#fca5a5" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600">3000+ ms</text>
+  <rect x="48" y="378" width="5" height="14" rx="2.5" fill="url(#forjaBar)"/>
+  <text x="61" y="389" fill="#34d399" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700">0.011 ms  (evita timeouts de red)</text>
+
+  <!-- ================= RIGHT PANEL: RAM & SCALING CURVE ================= -->
+  <rect x="489" y="86" width="443" height="324" rx="12" fill="#161b22" stroke="#262c36" stroke-width="1"/>
+  <text x="510" y="114" fill="#f3f4f6" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700">
+    Consumo de RAM al Escalar Entidades (MB)
+  </text>
+
+  <!-- Grid Lines -->
+  <line x1="548" y1="145" x2="905" y2="145" stroke="#21262d" stroke-dasharray="4 4"/>
+  <line x1="548" y1="195" x2="905" y2="195" stroke="#21262d" stroke-dasharray="4 4"/>
+  <line x1="548" y1="245" x2="905" y2="245" stroke="#21262d" stroke-dasharray="4 4"/>
+  <line x1="548" y1="295" x2="905" y2="295" stroke="#21262d" stroke-dasharray="4 4"/>
+
+  <!-- Axes -->
+  <line x1="548" y1="138" x2="548" y2="345" stroke="#6b7280" stroke-width="1.5"/>
+  <line x1="548" y1="345" x2="905" y2="345" stroke="#6b7280" stroke-width="1.5"/>
+
+  <!-- Y-Axis Labels -->
+  <text x="540" y="149" text-anchor="end" fill="#9ca3af" font-family="Segoe UI, sans-serif" font-size="11">150 MB</text>
+  <text x="540" y="199" text-anchor="end" fill="#9ca3af" font-family="Segoe UI, sans-serif" font-size="11">110 MB</text>
+  <text x="540" y="249" text-anchor="end" fill="#9ca3af" font-family="Segoe UI, sans-serif" font-size="11">70 MB</text>
+  <text x="540" y="299" text-anchor="end" fill="#9ca3af" font-family="Segoe UI, sans-serif" font-size="11">35 MB</text>
+  <text x="540" y="348" text-anchor="end" fill="#9ca3af" font-family="Segoe UI, sans-serif" font-size="11">0 MB</text>
+
+  <!-- X-Axis Labels -->
+  <text x="556" y="364" fill="#9ca3af" font-family="Segoe UI, sans-serif" font-size="11">1k</text>
+  <text x="640" y="364" fill="#9ca3af" font-family="Segoe UI, sans-serif" font-size="11">5k</text>
+  <text x="726" y="364" fill="#9ca3af" font-family="Segoe UI, sans-serif" font-size="11">10k</text>
+  <text x="812" y="364" fill="#9ca3af" font-family="Segoe UI, sans-serif" font-size="11">25k</text>
+  <text x="886" y="364" fill="#9ca3af" font-family="Segoe UI, sans-serif" font-size="11">50k</text>
+  <text x="726" y="384" text-anchor="middle" fill="#9ca3af" font-family="Segoe UI, sans-serif" font-size="11">Entidades / SKUs activos en memoria</text>
+
+  <!-- Traditional Curve (Shooting Up) -->
+  <path d="M 556 325 C 610 305, 650 278, 726 235 C 795 196, 845 162, 898 142 L 898 345 L 556 345 Z" fill="url(#tradArea)"/>
+  <path d="M 556 325 C 610 305, 650 278, 726 235 C 795 196, 845 162, 898 142" fill="none" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- ForjaSync Curve (Flat & Ultra-Compact) -->
+  <path d="M 556 343 C 620 342, 680 341, 726 340 C 795 338, 850 334, 898 329 L 898 345 L 556 345 Z" fill="url(#forjaArea)"/>
+  <path d="M 556 343 C 620 342, 680 341, 726 340 C 795 338, 850 334, 898 329" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Callout Badges inside Right Chart -->
+  <rect x="752" y="152" width="138" height="24" rx="6" fill="#2d161d" stroke="#f43f5e" stroke-width="1"/>
+  <text x="821" y="168" text-anchor="middle" fill="#fda4af" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700">~145 MB + Pausas GC</text>
+
+  <rect x="730" y="294" width="160" height="26" rx="6" fill="#0d2a22" stroke="#10b981" stroke-width="1"/>
+  <text x="810" y="311" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700">&lt; 4 MB (10k) · Zero-GC</text>
+
+  <!-- Footer Branding -->
+  <text x="932" y="428" text-anchor="end" fill="#6b7280" font-family="Segoe UI, sans-serif" font-size="11">
+    Engineered by ForjaLabs · Benchmark reproducible: bench_primitives.py &amp; benchPrimitives.ts
+  </text>
+</svg>

@@ -5,7 +5,15 @@ Copyright (c) 2026 ForjaLabs
 
 # ForjaSync SDK — Motor Universal de Baja Latencia
 
-**Creado por [ForjaLabs](https://forjalabs.com)** · `Licencia: Apache-2.0` · `Dependencias externas en Core: 0` · `Python 3.11+ & TypeScript / WASM-ready`
+<p align="left">
+  <img src="https://img.shields.io/badge/ForjaLabs-Official%20SDK-0ea5e9?style=for-the-badge&logo=lightning&logoColor=white" alt="ForjaLabs Official SDK" />
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11+" />
+  <img src="https://img.shields.io/badge/TypeScript-5.x%20%2F%20Node%2022%2B-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/WebAssembly-Ready-654FF0?style=for-the-badge&logo=webassembly&logoColor=white" alt="WASM Ready" />
+  <img src="https://img.shields.io/badge/Dependencies-0%20Zero--Dep-10b981?style=for-the-badge" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/License-Apache%202.0-f59e0b?style=for-the-badge&logo=apache&logoColor=white" alt="Apache 2.0 License" />
+  <img src="https://img.shields.io/badge/Version-v0.1.0-6366f1?style=for-the-badge" alt="Version v0.1.0" />
+</p>
 
 **ForjaSync** es un SDK matemático de ingeniería de sistemas diseñado por **ForjaLabs** para multiplicar la velocidad, reducir drásticamente el consumo de RAM/Garbage Collection y blindar la resiliencia offline y de red de **cualquier aplicación** (SaaS, POS, E-commerce, Fintech, Agentes IA, PWAs, IoT o APIs de alto tráfico).
 
@@ -34,6 +42,10 @@ Usa este índice para saltar directamente a la sección que necesitas:
 ## 1. ¿Cuánto rendimiento ganas con ForjaSync?
 
 La mayoría de aplicaciones lentas no fallan por falta de servidor, sino por cuatro cuellos de botella clásicos: limpiar toda la caché cuando cambia un solo dato, esperar timeouts fijos en APIs degradadas, crear miles de objetos temporales que congelan el *Garbage Collector* (GC) y reenviar colas offline desordenadas o duplicadas.
+
+<p align="center">
+  <img src="docs/assets/forjasync_performance_chart.svg" alt="Gráfico comparativo de latencia y memoria de ForjaSync SDK" width="100%" />
+</p>
 
 ### Impacto práctico: Enfoque Tradicional vs. ForjaSync
 
@@ -383,3 +395,15 @@ python examples/kaja_reference_showcase.py
 ### Licencia
 Distribuido bajo la **Licencia Apache 2.0** ([`LICENSE`](LICENSE)).  
 Copyright © 2026 **ForjaLabs** — Cualquier desarrollador o empresa puede usar ForjaSync libremente en proyectos abiertos o comerciales conservando los avisos en [`NOTICE`](NOTICE). Ver certificación de cero dependencias en [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+
+---
+
+### Star History
+
+<a href="https://star-history.com/#robertpid/SDK_Forjasync&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=robertpid/SDK_Forjasync&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=robertpid/SDK_Forjasync&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=robertpid/SDK_Forjasync&type=Date" />
+  </picture>
+</a>
