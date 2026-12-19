@@ -1,0 +1,64 @@
+{
+  "primitive": "graph_invalidate",
+  "version": "0.1.0",
+  "cases": [
+    {
+      "name": "diamond_dag_depth_unlimited",
+      "input": {
+        "row_ptr": [0, 2, 3, 5, 6, 6, 6],
+        "col_idx": [1, 2, 3, 3, 4, 5],
+        "dirty_roots": [0],
+        "max_depth": 10
+      },
+      "expected": {
+        "ok": true,
+        "invalidated_ids": [0, 1, 2, 3, 4, 5],
+        "depth_reached": 3,
+        "visited_count": 6
+      }
+    },
+    {
+      "name": "diamond_dag_depth_1",
+      "input": {
+        "row_ptr": [0, 2, 3, 5, 6, 6, 6],
+        "col_idx": [1, 2, 3, 3, 4, 5],
+        "dirty_roots": [0],
+        "max_depth": 1
+      },
+      "expected": {
+        "ok": true,
+        "invalidated_ids": [0, 1, 2],
+        "depth_reached": 1,
+        "visited_count": 3
+      }
+    },
+    {
+      "name": "cyclic_graph_with_duplicate_roots",
+      "input": {
+        "row_ptr": [0, 1, 2, 4, 5],
+        "col_idx": [1, 2, 0, 3, 3],
+        "dirty_roots": [1, 1, 0],
+        "max_depth": 5
+      },
+      "expected": {
+        "ok": true,
+        "invalidated_ids": [1, 0, 2, 3],
+        "depth_reached": 2,
+        "visited_count": 4
+      }
+    },
+    {
+      "name": "invalid_root_out_of_range",
+      "input": {
+        "row_ptr": [0, 0],
+        "col_idx": [],
+        "dirty_roots": [5],
+        "max_depth": 2
+      },
+      "expected": {
+        "ok": false,
+        "error_code": "ERR_NODE_OUT_OF_RANGE"
+      }
+    }
+  ]
+}

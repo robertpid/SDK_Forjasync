@@ -1,0 +1,49 @@
+{
+  "primitive": "batch_pack",
+  "version": "0.1.0",
+  "cases": [
+    {
+      "name": "dedup_causal_priority_and_cycle_quarantine",
+      "input": {
+        "op_ids": [100, 101, 102, 103, 104, 105],
+        "op_sizes_bytes": [200, 300, 200, 250, 150, 150],
+        "op_priorities": [2, 0, 2, 1, 0, 0],
+        "idempotency_keys": [
+          "tx-create-customer",
+          "tx-emit-invoice",
+          "tx-create-customer",
+          "tx-update-stock",
+          "tx-deadlock-a",
+          "tx-deadlock-b"
+        ],
+        "dep_sources": [0, 2, 5, 4],
+        "dep_targets": [1, 3, 4, 5],
+        "max_batch_bytes": 550,
+        "max_batch_ops": 2
+      },
+      "expected": {
+        "ok": true,
+        "batches": [[100, 101], [103]],
+        "deduplicated_op_ids": [102],
+        "quarantined_op_ids": [104, 105]
+      }
+    },
+    {
+      "name": "oversized_single_operation_rejected",
+      "input": {
+        "op_ids": [1],
+        "op_sizes_bytes": [2048],
+        "op_priorities": [0],
+        "idempotency_keys": ["tx-huge"],
+        "dep_sources": [],
+        "dep_targets": [],
+        "max_batch_bytes": 1024,
+        "max_batch_ops": 10
+      },
+      "expected": {
+        "ok": false,
+        "error_code": "ERR_OVERSIZED_OPERATION"
+      }
+    }
+  ]
+}

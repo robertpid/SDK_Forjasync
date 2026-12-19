@@ -1,0 +1,56 @@
+{
+  "primitive": "cache_rank",
+  "version": "0.1.0",
+  "cases": [
+    {
+      "name": "dot_plus_cooccurrence_prefetch_and_tiebreak",
+      "input": {
+        "features_flat": [
+          5.0, 0.0,
+          4.0, 1.0,
+          1.0, 1.0,
+          3.0, 3.0,
+          0.5, 1.0
+        ],
+        "n_items": 5,
+        "dim": 2,
+        "weights": [2.0, 1.0],
+        "cooc_row_ptr": [0, 2, 2, 2, 2, 2],
+        "cooc_col_idx": [2, 4],
+        "cooc_values": [0.8, 0.5],
+        "active_ids": [0],
+        "cooc_boost": 10.0,
+        "top_k": 3
+      },
+      "expected": {
+        "ok": true,
+        "top_ids": [2, 0, 1],
+        "top_scores": [11.0, 10.0, 9.0]
+      }
+    },
+    {
+      "name": "empty_csr_pure_dot_product",
+      "input": {
+        "features_flat": [
+          1.0, 2.0, 3.0,
+          4.0, 0.0, 1.0,
+          0.0, 5.0, 2.0
+        ],
+        "n_items": 3,
+        "dim": 3,
+        "weights": [1.0, 2.0, 0.5],
+        "cooc_row_ptr": [0, 0, 0, 0],
+        "cooc_col_idx": [],
+        "cooc_values": [],
+        "active_ids": [],
+        "cooc_boost": 5.0,
+        "top_k": 2
+      },
+      "expected": {
+        "ok": true,
+        "top_ids": [2, 0],
+        "top_scores": [11.0, 6.5]
+      }
+    }
+  ]
+}

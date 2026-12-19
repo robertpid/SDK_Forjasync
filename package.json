@@ -1,0 +1,26 @@
+{
+  "name": "@forjalabs/forjasync",
+  "version": "0.1.0",
+  "description": "Universal zero-dependency low-latency graph, linear algebra, routing, and offline batching SDK by ForjaLabs.",
+  "license": "Apache-2.0",
+  "author": "ForjaLabs Systems Engineering",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./ts/src/index.ts"
+  },
+  "files": [
+    "ts/src",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "scripts": {
+    "test:ts": "node --test tests/ts/primitives.unit.test.ts tests/ts/goldenParity.test.ts tests/ts/fuzzInvariants.test.ts",
+    "bench:ts": "node benchmarks/ts/benchPrimitives.ts"
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=22.6.0"
+  }
+}
