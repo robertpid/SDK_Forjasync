@@ -5,11 +5,11 @@ This product includes software engineered and developed by ForjaLabs
 (https://forjalabs.com).
 
 ForjaSync is a universal, zero-dependency, low-latency mathematical kernel
-and systems engineering SDK originally battle-tested for the Kaja platform
-and open-sourced by ForjaLabs to empower developers and organizations
-worldwide to build ultra-fast, resilient applications.
+and systems engineering SDK born from building and optimizing software on
+mobile hardware, open-sourced by ForjaLabs so that fast, lightweight,
+accessible applications are within reach for developers and users everywhere.
 
-"ForjaLabs", "ForjaSync", and "Kaja" are trademarks or service marks of
+"ForjaLabs" and "ForjaSync" are trademarks or service marks of
 ForjaLabs. Pursuant to Section 6 of the Apache License, Version 2.0, this
 license does not grant permission to use ForjaLabs trademarks except as
 required for reasonable and customary attribution.

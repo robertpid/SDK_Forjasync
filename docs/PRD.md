@@ -7,7 +7,9 @@ Copyright (c) 2026 ForjaLabs
 
 ## 1. Resumen Ejecutivo
 
-**ForjaSync** es el SDK abierto de ingeniería de baja latencia de **ForjaLabs**. Aunque nace probado en batalla frente a las exigencias reales de **Kaja** (escaneo rápido de códigos de barras en POS, inventarios con combos dependientes, facturación electrónica SUNAT sobre redes inestables, WhatsApp IA y colas offline en dispositivos de 3–4 GB de RAM), **ForjaSync está diseñado como un motor 100% universal y agnóstico de dominio**, listo para acelerar cualquier aplicación moderna.
+**ForjaSync** es el SDK abierto de ingeniería de baja latencia de **ForjaLabs**. Nació de la necesidad real de programar y optimizar software directamente desde un teléfono celular, buscando el máximo rendimiento en cada operación para lograr un objetivo claro: **hacer que cualquier aplicación sea rápida, ligera y verdaderamente accesible**, incluso en dispositivos modestos (3–4 GB de RAM) y redes móviles inestables.
+
+Por ello, **ForjaSync está diseñado como un motor 100% universal y agnóstico de dominio**, listo para potenciar cualquier app moderna (PWAs, SaaS, POS, E-commerce, Fintech, Agentes IA o IoT) sin dependencias pesadas.
 
 ---
 

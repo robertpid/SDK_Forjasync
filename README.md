@@ -17,7 +17,7 @@ Copyright (c) 2026 ForjaLabs
 
 **ForjaSync** es un SDK matemático de ingeniería de sistemas diseñado por **ForjaLabs** para multiplicar la velocidad, reducir drásticamente el consumo de RAM/Garbage Collection y blindar la resiliencia offline y de red de **cualquier aplicación** (SaaS, POS, E-commerce, Fintech, Agentes IA, PWAs, IoT o APIs de alto tráfico).
 
-Nació probado en batalla para resolver los retos extremos de **Kaja** (escaneo rápido en mostrador, inventarios dependientes, facturación SUNAT con redes inestables y WhatsApp IA en equipos modestos), pero su núcleo es **100% universal y agnóstico de dominio**.
+> **La historia detrás de ForjaSync:** Este SDK nació de una experiencia muy real: aprender a programar desde un teléfono celular, donde cada megabyte de memoria, cada ciclo de CPU y cada conexión inestable obligan a exprimir el rendimiento al máximo. De esa restricción nació la misión de **ForjaLabs**: crear un motor ligero, sin dependencias pesadas y de grado industrial para que **todas las aplicaciones puedan ser rápidas, fluidas y verdaderamente accesibles para cualquier persona**, sin exigir dispositivos costosos ni redes perfectas.
 
 ---
 
