@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 ForjaLabs
+
+[package]
+name = "forjasync-py"
+version = "0.2.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "PyO3 zero-copy native Python bindings for ForjaSync Core."
+
+[lib]
+name = "_forjasync_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+forjasync-core = { path = "../forjasync-core" }
+pyo3 = { version = "0.22", features = ["extension-module"] }

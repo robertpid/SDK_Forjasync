@@ -115,6 +115,12 @@ ForjaSync logra latencias de microsegundos en lenguajes de alto nivel (Python y 
 | **`route_pick`** | Dijkstra con Binary Min-Heap plano + barrera hiperbólica de error · $O((V + E)\log V)$ | Calcula la ruta de menor costo combinando RTT, jitter y tasa de error. Si un proveedor/API empieza a fallar, desvía automáticamente al respaldo o señala `fallback_offline=True`. |
 | **`cache_rank`** | Producto punto desenrollado `Float32` + impulso CSR + Min-Heap Top-$K$ · $O(Nd + \deg(A) + N\log K)$ | Puntúa todo tu catálogo en RAM y pre-carga los $K$ elementos que el usuario probablemente necesitará a continuación según lo que acaba de tocar/escanear. |
 | **`batch_pack`** | Deduplicación FNV-1a 64-bit + Kahn en 8 buckets de prioridad + packing · $O(M \cdot L_{\text{key}} + M + E_q)$ | Toma una cola offline con reintentos duplicados, prioridades y dependencias; elimina duplicados por `Idempotency-Key`, ordena causalmente, **aísla ciclos en cuarentena** sin frenar las ops sanas y arma lotes exactos bajo límite de bytes. |
+| **`DualSpmvEngine`** *(Nuevo)* | Partición dual CSR/Denso $z_i \in \{0,1\}$ bajo presupuesto $M$ + Guardrail `p99` | Optimiza operaciones SpMV sobre grafos con *hubs* + cola larga controlando memoria máxima $M$ y revirtiendo automáticamente al baseline CSR si `p99` o la varianza empeoran. |
+
+### ¿Cuándo SÍ usar y cuándo NO usar la Partición Dual (`DualSpmvEngine`)?
+
+- **Cuándo SÍ usar:** Grafos con *hubs* densos locales y cola larga cuando ejecutas múltiples iteraciones sobre la misma topología (ej. propagación de scores, PageRank local, motores híbridos) bajo un presupuesto estricto de RAM $M$ y con monitoreo de `p99`.
+- **Cuándo NO usar:** Grafos puramente aleatorios/dispersos sin clusters, grafos que cambian en cada petición (*one-shot*), o ejecución en Python puro de una sola pasada donde el costo de permutar vectores supera al ahorro de caché (en ese escenario, el `TailGuardrail` incluido detecta la regresión y hace fallback automático al CSR baseline).
 
 ---
 

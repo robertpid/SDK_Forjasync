@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 ForjaLabs
+
+[package]
+name = "forjasync-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Universal zero-dependency low-latency graph, linear algebra, routing, offline batching, and dual-partition SpMV kernel by ForjaLabs."
+
+[dependencies]
+
+[dev-dependencies]

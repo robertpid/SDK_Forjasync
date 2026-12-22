@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 ForjaLabs
+
+[package]
+name = "forjasync-c"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "C11 ABI bindings (cdylib/staticlib) for ForjaSync Core."
+
+[lib]
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+forjasync-core = { path = "../forjasync-core" }

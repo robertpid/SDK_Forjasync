@@ -64,3 +64,26 @@ La extracción Top-$K$ utiliza un Min-Heap plano acotado de capacidad $K_{\text{
 $$(u_a, a) \succ (u_b, b) \iff (u_a > u_b) \lor (u_a = u_b \land a < b)$$
 
 logrando selección exacta en $O(N d + \sum_{i \in A}\deg(i) + N \log K)$ sin ordenar los $N$ elementos completos.
+
+---
+
+## 4. Partición Dual (Grafo + Bloque Matricial) y Modelo de Latencia Acoplado a Memoria (`DualSpmvEngine`)
+
+Para operaciones tipo SpMV ($y = A x$) sobre grafos dirigidos $G=(V,E)$ con distribución de grado desbalanceada (*hubs* densos + cola larga dispersa), el SDK incorpora cuatro módulos desacoplados:
+
+1. **Planner / Particionador (`partition_planner.py`):** Evalúa el costo acoplado a memoria:
+   $$L(G, \pi, M) = \text{base\_op} + \text{cache\_miss\_penalty} + \text{sync\_cut\_penalty} + \text{variance\_penalty}$$
+   y resuelve la selección binaria por bloque $z_i \in \{0, 1\}$ ($0=\text{CSR}$, $1=\text{Bloque Denso Alineado}$) sujeta al presupuesto estricto de memoria:
+   $$\sum_i \left( z_i \cdot m_{\text{dense}, i} + (1 - z_i) \cdot m_{\text{sparse}, i} \right) \le M$$
+2. **Layouts de Memoria (`memory_layouts.py`):** Compila `CompiledDualLayout` separando tiles densos contiguos `Float32` y filas CSR dispersas ordenadas, junto con `DualEngineWorkspace` preasignado (sin reallocaciones en el camino crítico).
+3. **Motor de Ejecución (`dual_spmv.py`):** `DualSpmvEngine` ejecuta SpMV híbrido o fallback CSR determinista manteniendo invariante el resultado exacto.
+4. **Telemetría y Guardrail de Cola (`telemetry.py`):** `LatencyRingBuffer` + `TailGuardrail` miden `p50`/`p95`/`p99` y varianza en $O(1)$ por llamada; si un reordenamiento o cambio de representación empeora `p99` o dispara contención frente al baseline, **revierte automáticamente a `BASELINE_FALLBACK`**.
+
+### Casos de Uso (Cuándo SÍ usar) y Casos de No Uso (Cuándo NO usar)
+
+| Criterio | Cuándo SÍ usar (`DualSpmvEngine` / Partición Dual) | Cuándo NO usar (usar CSR Baseline directo) |
+| :--- | :--- | :--- |
+| **Topología del grafo** | Grafos con **hubs densos locales** + cola larga dispersa (ej. recomendaciones por categoría, clusters de co-ocurrencia, comunidades). | Grafos **uniformemente dispersos y aleatorios** sin estructura modular (el span de columnas vuelve inútil el bloque denso). |
+| **Frecuencia de ejecución** | **Ejecuciones iterativas repetidas** ($y = A^k x$, PageRank, propagación de afinidad) donde el costo de compilar $\pi$ y el layout se amortiza en decenas/cientos de iteraciones. | **Consultas de una sola vez (*one-shot*)** sobre grafos que mutan en cada llamada (el costo de planificar supera el ahorro de ejecución). |
+| **Presupuesto de RAM $M$** | Dispositivos con presupuesto $M$ suficiente para alojar al menos los bloques hub en formato denso alineado. | Entornos con RAM tan ajustada que $M < \sum m_{\text{sparse}}$ (en ese caso, el planner mantiene $z_i=0$ y no hay ganancia frente a CSR puro). |
+| **Runtime de ejecución** | Runtimes con fuerte penalización por indirección de punteros o vectorización SIMD/WASM, o cuando el **Guardrail de `p99`** valida ganancia empírica real sobre el baseline. | Bucles en Python puro de una sola pasada donde el costo de permutar `x`/`y` supera la penalización de cache miss (en este caso, `TailGuardrail` detecta la regresión y hace fallback automático). |

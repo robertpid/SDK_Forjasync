@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 ForjaLabs
+
+name: ForjaSync CI (Python + TypeScript + Rust)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Python Unit, Golden Parity, Fuzz & Dual Partition Tests
+        env:
+          PYTHONPATH: python
+        run: |
+          python -m unittest discover -s tests/python -p "test_*.py" -v
+          python benchmarks/python/bench_primitives.py
+          python benchmarks/python/bench_dual_partition.py
+
+  typescript-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run TypeScript Unit, Golden Parity & Fuzz Tests
+        run: |
+          node --test tests/ts/primitives.unit.test.ts tests/ts/goldenParity.test.ts tests/ts/fuzzInvariants.test.ts
+          node benchmarks/ts/benchPrimitives.ts
+
+  rust-core-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Test and Lint forjasync-core & forjasync-c
+        run: |
+          cargo test --workspace --exclude forjasync-wasm
+          cargo clippy -p forjasync-core -p forjasync-c -- -D warnings
