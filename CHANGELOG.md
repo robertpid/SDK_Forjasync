@@ -9,6 +9,19 @@ Todos los cambios relevantes en **ForjaSync SDK** de **ForjaLabs** se documentan
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto adhiere a [Versionado Semántico (SemVer 2.0.0)](https://semver.org/lang/es/).
 
+## [0.2.0] - 2026-12-22
+
+### Agregado
+- **Partición Dual (Grafo + Bloque Matricial) y Modelo de Latencia Acoplado a Memoria:**
+  - `plan_dual_partition` / `MemoryLatencyPolicy`: modelo $L(G, \pi, M)$ con costo base, cache misses estimados, cortes de partición y penalización por varianza, resolviendo $z_i \in \{0, 1\}$ bajo presupuesto estricto de memoria $M$.
+  - `CompiledDualLayout` y `DualEngineWorkspace`: ejecución SpMV híbrida (tiles densos alineados `Float32` + filas CSR ordenadas) sin reallocaciones en el camino crítico.
+  - `DualSpmvEngine`, `LatencyRingBuffer` y `TailGuardrail`: detección automática de anti-casos con fallback determinista al baseline CSR si `p99` o la varianza empeoran.
+  - Suite de pruebas (`tests/python/test_dual_partition.py`) y benchmark reproducible con semilla fija (`benchmarks/python/bench_dual_partition.py`).
+- **Núcleo Compilado en Rust (`0` dependencias externas):**
+  - Crate `rust/forjasync-core` con paridad completa de los 4 primitivos + `DualSpmvEngine` + pruebas de integración (`cargo test --workspace` y `cargo clippy --workspace -- -D warnings`).
+  - Bindings multi-plataforma: `rust/forjasync-c` (C11 ABI + `forjasync.h`), `rust/forjasync-py` (`PyO3`) y `rust/forjasync-wasm` (`wasm-bindgen`).
+  - Workflow de Integración Continua en `.github/workflows/ci.yml` (Python + TypeScript + Rust).
+
 ## [0.1.0] - 2026-12-19
 
 ### Agregado

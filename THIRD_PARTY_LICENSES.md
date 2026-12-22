@@ -15,6 +15,9 @@ Por diseño arquitectónico estricto, el núcleo de **ForjaSync** (`python/forja
 | :--- | :--- | :---: |
 | **Python 3.11+** | `array`, `memoryview`, `math`, `typing`, `dataclasses`, `enum`, `logging`, `time` | **0 (Ninguna)** |
 | **TypeScript / JavaScript (ES2022 / WASM-ready)** | `ArrayBuffer`, `Uint32Array`, `Float32Array`, `Uint8Array`, `Int32Array`, `TextEncoder`, `Math` | **0 (Ninguna)** |
+| **Rust (`forjasync-core` y `forjasync-c`)** | `core`, `std` (`Vec`, slices, `Instant`) | **0 (Ninguna)** |
+
+*(Nota: los crates de binding opcionales `rust/forjasync-py` y `rust/forjasync-wasm` utilizan únicamente `pyo3` y `wasm-bindgen` respectivamente para interoperabilidad FFI; el núcleo `forjasync-core` mantiene estrictamente 0 dependencias externas).*
 
 No se empaqueta ni enlaza código de terceros, binarios externos, ORMs, librerías de grafos ni frameworks de álgebra lineal en las distribuciones de ForjaSync.
 

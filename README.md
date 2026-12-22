@@ -7,12 +7,14 @@ Copyright (c) 2026 ForjaLabs
 
 <p align="left">
   <img src="https://img.shields.io/badge/ForjaLabs-Official%20SDK-0ea5e9?style=for-the-badge&logo=lightning&logoColor=white" alt="ForjaLabs Official SDK" />
+  <img src="https://img.shields.io/badge/Rust-Compiled%20Core-DEA584?style=for-the-badge&logo=rust&logoColor=black" alt="Rust Compiled Core" />
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11+" />
   <img src="https://img.shields.io/badge/TypeScript-5.x%20%2F%20Node%2022%2B-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/WebAssembly-Ready-654FF0?style=for-the-badge&logo=webassembly&logoColor=white" alt="WASM Ready" />
+  <img src="https://img.shields.io/badge/C11-ABI%20Header-A8B9CC?style=for-the-badge&logo=c&logoColor=black" alt="C11 ABI" />
   <img src="https://img.shields.io/badge/Dependencies-0%20Zero--Dep-10b981?style=for-the-badge" alt="Zero Dependencies" />
   <img src="https://img.shields.io/badge/License-Apache%202.0-f59e0b?style=for-the-badge&logo=apache&logoColor=white" alt="Apache 2.0 License" />
-  <img src="https://img.shields.io/badge/Version-v0.1.0-6366f1?style=for-the-badge" alt="Version v0.1.0" />
+  <img src="https://img.shields.io/badge/Version-v0.2.0-6366f1?style=for-the-badge" alt="Version v0.2.0" />
 </p>
 
 **ForjaSync** es un SDK matemático de ingeniería de sistemas diseñado por **ForjaLabs** para multiplicar la velocidad, reducir drásticamente el consumo de RAM/Garbage Collection y blindar la resiliencia offline y de red de **cualquier aplicación** (SaaS, POS, E-commerce, Fintech, Agentes IA, PWAs, IoT o APIs de alto tráfico).
@@ -153,6 +155,19 @@ import {
   unwrapResult,
 } from "./ts/src/index.ts";
 ```
+
+### Opción C — Rust Compilado (`forjasync-core` · 0 dependencias) y C11 / PyO3 / WASM
+Compila el núcleo nativo de código máquina directamente sin descargar ninguna dependencia externa:
+
+```powershell
+# Compilar, pasar pruebas de paridad y linter estricto en Rust
+cargo test --workspace
+cargo clippy --workspace -- -D warnings
+cargo build --release --workspace
+```
+
+* **Librería C/C++/Go:** genera `forjasync_c.dll` / `libforjasync_c.a` junto con la cabecera [`rust/forjasync-c/include/forjasync.h`](rust/forjasync-c/include/forjasync.h).
+* **Bindings opcionales incluidos:** `rust/forjasync-py` (`PyO3` para wheels nativos de Python) y `rust/forjasync-wasm` (`wasm-bindgen` para PWA / Edge).
 
 ---
 
@@ -375,12 +390,17 @@ python -m unittest discover -s tests/python -p "test_*.py" -v
 # 2. Suite completa en TypeScript (Node.js Test Runner nativo)
 node --test tests/ts/primitives.unit.test.ts tests/ts/goldenParity.test.ts tests/ts/fuzzInvariants.test.ts
 
-# 3. Micro-benchmarks reproducibles (p50 / p95 / p99 + memoria tracemalloc)
+# 3. Suite completa en Rust (0 dependencias, paridad + DualSpmvEngine + Clippy)
+cargo test --workspace
+cargo clippy --workspace -- -D warnings
+
+# 4. Micro-benchmarks reproducibles (p50 / p95 / p99 + memoria tracemalloc)
 python benchmarks/python/bench_primitives.py
+python benchmarks/python/bench_dual_partition.py
 python benchmarks/python/bench_workload_simulation.py
 node benchmarks/ts/benchPrimitives.ts
 
-# 4. Showcase de referencia (los 4 primitivos en acción)
+# 5. Showcase de referencia (los 4 primitivos en acción)
 python examples/kaja_reference_showcase.py
 ```
 
