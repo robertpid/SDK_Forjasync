@@ -46,5 +46,5 @@ jobs:
           components: clippy
       - name: Test and Lint forjasync-core & forjasync-c
         run: |
-          cargo test --workspace --exclude forjasync-wasm
-          cargo clippy -p forjasync-core -p forjasync-c -- -D warnings
+          cargo test --workspace
+          cargo clippy --workspace -- -D warnings

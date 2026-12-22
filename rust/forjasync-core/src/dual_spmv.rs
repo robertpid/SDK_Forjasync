@@ -221,7 +221,7 @@ impl DualSpmvEngine {
             stage_timings: StageTimings {
                 plan_ns: self.plan.plan_time_ns,
                 layout_ns: self.layout.compile_time_ns,
-                execute_ns,
+                execute_ns: exec_ns,
                 total_ns: self.plan.plan_time_ns + self.layout.compile_time_ns + exec_ns,
             },
             estimated_cache_misses: self.plan.estimated_cache_misses,

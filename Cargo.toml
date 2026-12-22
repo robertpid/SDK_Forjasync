@@ -6,10 +6,10 @@ resolver = "2"
 members = [
     "rust/forjasync-core",
     "rust/forjasync-c",
-    "rust/forjasync-wasm",
 ]
 exclude = [
     "rust/forjasync-py",
+    "rust/forjasync-wasm",
 ]
 
 [workspace.package]
@@ -17,4 +17,3 @@ version = "0.2.0"
 edition = "2021"
 license = "Apache-2.0"
 authors = ["ForjaLabs Systems Engineering <engineering@forjalabs.com>"]
-repository = "https://github.com/robertpid/SDK_Forjasync"

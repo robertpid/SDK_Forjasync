@@ -154,7 +154,7 @@ fn evaluate_order_metrics(
     }
 
     let block_size = policy.block_size;
-    let n_blocks = (n_nodes + block_size - 1) / block_size;
+    let n_blocks = n_nodes.div_ceil(block_size);
     let mut block_nnz = vec![0usize; n_blocks];
     let mut block_cuts = vec![0usize; n_blocks];
     let mut block_misses_sparse = vec![0usize; n_blocks];
@@ -210,7 +210,7 @@ fn evaluate_order_metrics(
         } else {
             let cm = block_col_min[b_id];
             let cs = block_col_max[b_id] - cm + 1;
-            let md = ((n_rows_b * cs + CACHE_LINE_FLOATS - 1) / CACHE_LINE_FLOATS).max(1);
+            let md = (n_rows_b * cs).div_ceil(CACHE_LINE_FLOATS).max(1);
             (cm, cs, md)
         };
 
@@ -350,7 +350,7 @@ pub fn plan_dual_partition(
         if promote && b.col_span > 0 {
             let rows = b.row_end - b.row_start;
             b.estimated_cache_misses =
-                ((rows * b.col_span + CACHE_LINE_FLOATS - 1) / CACHE_LINE_FLOATS).max(1);
+                (rows * b.col_span).div_ceil(CACHE_LINE_FLOATS).max(1);
             final_latency_ns += b.dense_cost_ns;
         } else {
             final_latency_ns += b.sparse_cost_ns;

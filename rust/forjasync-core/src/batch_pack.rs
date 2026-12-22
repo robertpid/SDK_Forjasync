@@ -273,8 +273,8 @@ pub fn batch_pack(
     let mut current_bytes = 0u64;
     let max_bytes_u64 = max_batch_bytes as u64;
 
-    for pos in 0..topo_len {
-        let c_idx = ws.topo_order[pos] as usize;
+    for &c_u32 in ws.topo_order.iter().take(topo_len) {
+        let c_idx = c_u32 as usize;
         let orig_i = canon_orig_idx[c_idx];
         let op_size = op_sizes_bytes[orig_i] as u64;
         let op_id = op_ids[orig_i];

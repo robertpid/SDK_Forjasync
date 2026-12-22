@@ -296,15 +296,10 @@ pub fn route_pick(
             let cand_hops = u_hops + 1;
             let curr_dist = ws.dist[v_usize];
 
-            let mut improves = false;
-            if cand_dist + COST_TIE_EPSILON < curr_dist {
-                improves = true;
-            } else if (cand_dist - curr_dist).abs() <= COST_TIE_EPSILON
-                && (cand_hops < ws.hops[v_usize]
-                    || (cand_hops == ws.hops[v_usize] && (u as i32) < ws.parent[v_usize]))
-            {
-                improves = true;
-            }
+            let improves = (cand_dist + COST_TIE_EPSILON < curr_dist)
+                || ((cand_dist - curr_dist).abs() <= COST_TIE_EPSILON
+                    && (cand_hops < ws.hops[v_usize]
+                        || (cand_hops == ws.hops[v_usize] && (u as i32) < ws.parent[v_usize])));
 
             if improves {
                 ws.dist[v_usize] = cand_dist;
